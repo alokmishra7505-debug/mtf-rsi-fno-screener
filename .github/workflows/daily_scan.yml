@@ -1,0 +1,36 @@
+name: Daily MTF RSI F&O Scan
+
+on:
+  schedule:
+    # Runs Monday-Friday at 16:00 IST (10:30 UTC) after NSE close
+    - cron: "30 10 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  scan-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run F&O MTF RSI Screener
+        run: python generate_static.py
+
+      - name: Commit & push updated scan data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/data/ docs/share_report.html
+          git diff --staged --quiet || git commit -m "chore: daily MTF RSI scan update"
+          git push

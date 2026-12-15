@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MTF RSI F&O Screener · Daily Auto-Updated</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background-color: #0b0f17; color: #e2e8f0; font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif; }
+    .card { background: #121826; border: 1px solid #1e293b; }
+    .badge-exact { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .badge-near  { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .badge-htf   { background: rgba(59, 130, 246, 0.16); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.35); }
+    .badge-other { background: rgba(100, 116, 139, 0.16); color: #94a3b8; border: 1px solid rgba(100, 116, 139, 0.3); }
+  </style>
+  <script>
+    /* __EMBEDDED_DATA__ */
+  </script>
+</head>
+<body class="min-h-screen p-4 md:p-6">
+  <div class="max-w-7xl mx-auto space-y-5">
+
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+            NSE F&amp;O · AUTO-UPDATED DAILY
+          </span>
+          <span id="lastScan" class="text-xs text-slate-400">Loading latest data...</span>
+        </div>
+        <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-white mt-1.5">
+          Multi-Timeframe RSI Pullback Screener
+        </h1>
+        <p class="text-sm text-slate-400 mt-0.5">
+          Strategy: <span class="text-emerald-400 font-medium">Monthly RSI &gt; 60</span> ·
+          <span class="text-sky-400 font-medium">Weekly RSI &gt; 60</span> ·
+          <span class="text-amber-400 font-medium">Daily RSI 45–48</span>
+        </p>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <button onclick="copyWhatsApp()" class="px-3.5 py-2 text-sm font-medium rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition">
+          Copy Summary
+        </button>
+        <button onclick="downloadCSV()" class="px-3.5 py-2 text-sm font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          Download CSV
+        </button>
+      </div>
+    </div>
+
+    <!-- Client-side Interactive Thresholds -->
+    <div class="card rounded-xl p-4 grid grid-cols-2 md:grid-cols-5 gap-3 items-end">
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Monthly RSI Min</label>
+        <input id="monthlyMin" type="number" step="0.5" value="60" oninput="recomputeAndRender()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Weekly RSI Min</label>
+        <input id="weeklyMin" type="number" step="0.5" value="60" oninput="recomputeAndRender()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Daily RSI Min</label>
+        <input id="dailyMin" type="number" step="0.5" value="45" oninput="recomputeAndRender()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Daily RSI Max</label>
+        <input id="dailyMax" type="number" step="0.5" value="48" oninput="recomputeAndRender()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+      </div>
+      <div class="col-span-2 md:col-span-1">
+        <label class="block text-xs text-slate-400 mb-1">Search Ticker</label>
+        <input id="searchInput" type="text" oninput="recomputeAndRender()" placeholder="e.g. PNB, HAL" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+      </div>
+    </div>
+
+    <!-- Summary KPIs -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div class="card rounded-xl p-4">
+        <div class="text-xs text-slate-400">Exact Strategy Matches</div>
+        <div id="kpiExact" class="text-2xl font-bold text-emerald-400 mt-1">—</div>
+        <div class="text-xs text-slate-500 mt-0.5">M &gt; 60 · W &gt; 60 · D 45–48</div>
+      </div>
+      <div class="card rounded-xl p-4">
+        <div class="text-xs text-slate-400">Near Zone Watchlist</div>
+        <div id="kpiNear" class="text-2xl font-bold text-amber-400 mt-1">—</div>
+        <div class="text-xs text-slate-500 mt-0.5">Within ±4 RSI of Daily zone</div>
+      </div>
+      <div class="card rounded-xl p-4">
+        <div class="text-xs text-slate-400">HTF Bullish (M&gt;60 &amp; W&gt;60)</div>
+        <div id="kpiHtf" class="text-2xl font-bold text-sky-400 mt-1">—</div>
+        <div class="text-xs text-slate-500 mt-0.5">Strong Monthly + Weekly trend</div>
+      </div>
+      <div class="card rounded-xl p-4">
+        <div class="text-xs text-slate-400">Total F&amp;O Scanned</div>
+        <div id="kpiTotal" class="text-2xl font-bold text-white mt-1">—</div>
+        <div class="text-xs text-slate-500 mt-0.5">Auto-updated Mon–Fri 4 PM IST</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+      <div class="flex gap-2">
+        <button onclick="setTab('exact')" id="tab-exact" class="px-4 py-1.5 text-sm font-medium rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+          Exact Matches (<span id="cnt-exact">0</span>)
+        </button>
+        <button onclick="setTab('near')" id="tab-near" class="px-4 py-1.5 text-sm font-medium rounded-lg text-slate-400 hover:text-white">
+          Near Zone (<span id="cnt-near">0</span>)
+        </button>
+        <button onclick="setTab('htf')" id="tab-htf" class="px-4 py-1.5 text-sm font-medium rounded-lg text-slate-400 hover:text-white">
+          HTF Bullish (<span id="cnt-htf">0</span>)
+        </button>
+        <button onclick="setTab('all')" id="tab-all" class="px-4 py-1.5 text-sm font-medium rounded-lg text-slate-400 hover:text-white">
+          All (<span id="cnt-all">0</span>)
+        </button>
+      </div>
+      <div class="text-xs text-slate-400 hidden md:block">Click any symbol for TradingView chart</div>
+    </div>
+
+    <!-- Table -->
+    <div class="card rounded-xl overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-800 text-xs uppercase text-slate-400 bg-slate-900/60">
+              <th class="py-3 px-4">Symbol</th>
+              <th class="py-3 px-4 text-right">LTP (₹)</th>
+              <th class="py-3 px-4 text-right">1D Chg %</th>
+              <th class="py-3 px-4 text-right cursor-pointer hover:text-white" onclick="sortBy('monthly_rsi')">Monthly RSI ⇅</th>
+              <th class="py-3 px-4 text-right cursor-pointer hover:text-white" onclick="sortBy('weekly_rsi')">Weekly RSI ⇅</th>
+              <th class="py-3 px-4 text-right cursor-pointer hover:text-white" onclick="sortBy('daily_rsi')">Daily RSI ⇅</th>
+              <th class="py-3 px-4">Daily Zone Gauge</th>
+              <th class="py-3 px-4 text-right">Vol Ratio</th>
+              <th class="py-3 px-4 text-center">Status</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody" class="divide-y divide-slate-800/70 text-sm"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    let rawData = null;
+    let computed = { exact: [], near: [], htf: [], all: [] };
+    let activeTab = 'exact';
+    let sortKey = null;
+    let sortAsc = true;
+
+    async function loadData() {
+      if (window.__PRELOADED_SCAN__) {
+        rawData = window.__PRELOADED_SCAN__;
+      } else {
+        const res = await fetch('./data/latest.json?t=' + Date.now());
+        rawData = await res.json();
+      }
+      document.getElementById('lastScan').textContent = `Updated: ${rawData.scanned_at}`;
+      recomputeAndRender();
+    }
+
+    function setTab(tab) {
+      activeTab = tab;
+      ['exact', 'near', 'htf', 'all'].forEach(t => {
+        const el = document.getElementById(`tab-${t}`);
+        el.className = (t === tab)
+          ? 'px-4 py-1.5 text-sm font-medium rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+          : 'px-4 py-1.5 text-sm font-medium rounded-lg text-slate-400 hover:text-white';
+      });
+      renderTable();
+    }
+
+    function sortBy(key) {
+      if (sortKey === key) sortAsc = !sortAsc;
+      else { sortKey = key; sortAsc = false; }
+      renderTable();
+    }
+
+    function recomputeAndRender() {
+      if (!rawData) return;
+      const mMin = parseFloat(document.getElementById('monthlyMin').value) || 0;
+      const wMin = parseFloat(document.getElementById('weeklyMin').value) || 0;
+      const dMin = parseFloat(document.getElementById('dailyMin').value) || 0;
+      const dMax = parseFloat(document.getElementById('dailyMax').value) || 100;
+      const nearPad = 4.0;
+      const mid = (dMin + dMax) / 2.0;
+
+      const enriched = rawData.all_stocks.map(r => {
+        const htf = r.monthly_rsi >= mMin && r.weekly_rsi >= wMin;
+        const exact = htf && r.daily_rsi >= dMin && r.daily_rsi <= dMax;
+        const near = htf && !exact && r.daily_rsi >= (dMin - nearPad) && r.daily_rsi <= (dMax + nearPad);
+        const status = exact ? 'EXACT' : (near ? 'NEAR' : (htf ? 'HTF_BULL' : 'OTHER'));
+        return { ...r, htf, exact, near, status, dist: Math.abs(r.daily_rsi - mid) };
+      });
+
+      const prio = { EXACT: 0, NEAR: 1, HTF_BULL: 2, OTHER: 3 };
+      enriched.sort((a, b) => prio[a.status] - prio[b.status] || a.dist - b.dist || b.monthly_rsi - a.monthly_rsi);
+
+      computed.exact = enriched.filter(r => r.exact);
+      computed.near  = enriched.filter(r => r.near);
+      computed.htf   = enriched.filter(r => r.htf);
+      computed.all   = enriched;
+
+      document.getElementById('kpiExact').textContent = computed.exact.length;
+      document.getElementById('kpiNear').textContent  = computed.near.length;
+      document.getElementById('kpiHtf').textContent   = computed.htf.length;
+      document.getElementById('kpiTotal').textContent = computed.all.length;
+
+      document.getElementById('cnt-exact').textContent = computed.exact.length;
+      document.getElementById('cnt-near').textContent  = computed.near.length;
+      document.getElementById('cnt-htf').textContent   = computed.htf.length;
+      document.getElementById('cnt-all').textContent   = computed.all.length;
+
+      renderTable();
+    }
+
+    function renderGauge(rsi, minRsi, maxRsi) {
+      const pct = Math.max(0, Math.min(100, rsi));
+      const zoneLeft = Math.max(0, Math.min(100, minRsi));
+      const zoneWidth = Math.max(2, Math.min(100 - zoneLeft, maxRsi - minRsi));
+      const inZone = rsi >= minRsi && rsi <= maxRsi;
+      const dotColor = inZone ? 'bg-emerald-400' : 'bg-amber-400';
+      return `
+        <div class="relative w-32 h-2 bg-slate-800 rounded-full overflow-hidden">
+          <div class="absolute top-0 bottom-0 bg-emerald-500/30" style="left:${zoneLeft}%; width:${zoneWidth}%"></div>
+          <div class="absolute top-0 bottom-0 w-1.5 rounded-full ${dotColor}" style="left:calc(${pct}% - 3px)"></div>
+        </div>
+      `;
+    }
+
+    function renderTable() {
+      const q = document.getElementById('searchInput').value.trim().toUpperCase();
+      let rows = computed[activeTab] || [];
+      if (q) rows = rows.filter(r => r.symbol.includes(q));
+      if (sortKey) rows = [...rows].sort((a, b) => sortAsc ? a[sortKey] - b[sortKey] : b[sortKey] - a[sortKey]);
+
+      const tbody = document.getElementById('tableBody');
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="py-10 text-center text-slate-400">No stocks in this tab. Check <b>Near Zone</b> or <b>HTF Bullish</b>.</td></tr>`;
+        return;
+      }
+
+      const dMin = parseFloat(document.getElementById('dailyMin').value) || 45;
+      const dMax = parseFloat(document.getElementById('dailyMax').value) || 48;
+
+      tbody.innerHTML = rows.map(r => {
+        const chgCls = r.chg_pct >= 0 ? 'text-emerald-400' : 'text-rose-400';
+        const badgeCls = r.status === 'EXACT' ? 'badge-exact' : r.status === 'NEAR' ? 'badge-near' : r.status === 'HTF_BULL' ? 'badge-htf' : 'badge-other';
+        const label = r.status === 'EXACT' ? 'EXACT MATCH' : r.status === 'NEAR' ? 'NEAR ZONE' : r.status === 'HTF_BULL' ? 'HTF BULL' : 'FILTERED';
+        const tvUrl = `https://www.tradingview.com/chart/?symbol=NSE:${encodeURIComponent(r.symbol)}`;
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-3 px-4 font-semibold"><a href="${tvUrl}" target="_blank" class="text-white hover:text-emerald-400">${r.symbol} <span class="text-xs text-slate-500">↗</span></a></td>
+            <td class="py-3 px-4 text-right font-mono">${r.ltp.toLocaleString('en-IN', {minimumFractionDigits: 2})}</td>
+            <td class="py-3 px-4 text-right font-mono ${chgCls}">${r.chg_pct >= 0 ? '+' : ''}${r.chg_pct.toFixed(2)}%</td>
+            <td class="py-3 px-4 text-right font-mono ${r.monthly_rsi >= 60 ? 'text-emerald-400 font-semibold' : 'text-slate-400'}">${r.monthly_rsi.toFixed(2)}</td>
+            <td class="py-3 px-4 text-right font-mono ${r.weekly_rsi >= 60 ? 'text-sky-400 font-semibold' : 'text-slate-400'}">${r.weekly_rsi.toFixed(2)}</td>
+            <td class="py-3 px-4 text-right font-mono ${r.exact ? 'text-amber-300 font-bold' : 'text-slate-200'}">${r.daily_rsi.toFixed(2)}</td>
+            <td class="py-3 px-4">${renderGauge(r.daily_rsi, dMin, dMax)}</td>
+            <td class="py-3 px-4 text-right font-mono text-slate-300">${r.vol_ratio.toFixed(2)}x</td>
+            <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 text-xs font-semibold rounded-full ${badgeCls}">${label}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function downloadCSV() {
+      const rows = computed[activeTab] || [];
+      const header = ['Symbol,LTP,Chg%,Monthly_RSI,Weekly_RSI,Daily_RSI,Vol_Ratio,Status,Date'];
+      const lines = rows.map(r => `${r.symbol},${r.ltp},${r.chg_pct},${r.monthly_rsi},${r.weekly_rsi},${r.daily_rsi},${r.vol_ratio},${r.status},${r.last_date}`);
+      const blob = new Blob([header.concat(lines).join('\n')], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `mtf_rsi_${activeTab}.csv`;
+      a.click();
+    }
+
+    function copyWhatsApp() {
+      if (!rawData) return;
+      const lines = [
+        `*MTF RSI F&O Screener* (${rawData.scanned_at})`,
+        `Exact (${computed.exact.length}): ` + (computed.exact.map(r => `${r.symbol} (D:${r.daily_rsi})`).join(', ') || 'None'),
+        `Near (${computed.near.length}): ` + (computed.near.slice(0, 8).map(r => `${r.symbol} (D:${r.daily_rsi})`).join(', ') || 'None'),
+      ];
+      navigator.clipboard.writeText(lines.join('\n')).then(() => alert('Summary copied for WhatsApp/Telegram!'));
+    }
+
+    window.addEventListener('DOMContentLoaded', loadData);
+  </script>
+</body>
+</html>

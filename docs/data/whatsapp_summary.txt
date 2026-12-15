@@ -1,0 +1,10 @@
+*MTF RSI F&O Screener* (2026-12-15 16:18:27 IST)
+Strategy: Monthly > 60 | Weekly > 60 | Daily 45–48
+Scanned: 211 | Exact: 0 | Near: 3 | HTF Bull: 42
+
+*EXACT MATCHES:* None today
+
+*NEAR ZONE (D 41–52):*
+• UNIONBANK ₹205.6 | M:66.21 W:61.35 D:50.39
+• PETRONET ₹330.9 | M:61.59 W:65.33 D:51.61
+• PNB ₹145.15 | M:67.81 W:65.76 D:51.68
