@@ -1,6 +1,11 @@
-*MTF RSI F&O Screener* (2026-12-22 01:24:16 IST)
+*MTF RSI F&O Screener* (2026-12-22 23:08:29 IST)
 Strategy: Monthly > 60 | Weekly > 60 | Daily 45–48
-Scanned: 211 | Exact: 1 | Near: 0 | HTF Bull: 38
+Scanned: 211 | Exact: 1 | Near: 3 | HTF Bull: 32
 
 *EXACT MATCHES (D 45–48):*
-• LALPATHLAB ₹1985.9 | M:63.66 W:62.77 D:47.99
+• PNB ₹141.73 | M:65.67 W:61.86 D:46.65
+
+*NEAR ZONE (D 41–52):*
+• PVRINOX ₹1640.8 | M:67.59 W:71.02 D:48.51
+• INDHOTEL ₹889.05 | M:69.29 W:67.28 D:49.46
+• ICICIBANK ₹1620.0 | M:65.27 W:66.06 D:50.91
