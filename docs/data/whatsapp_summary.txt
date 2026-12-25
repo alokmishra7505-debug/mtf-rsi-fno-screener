@@ -1,4 +1,4 @@
-*MTF RSI F&O Screener* (2026-12-24 22:54:12 IST)
+*MTF RSI F&O Screener* (2026-12-25 22:49:09 IST)
 Strategy: Monthly > 60 | Weekly > 60 | Daily 45–48
 Scanned: 211 | Exact: 3 | Near: 4 | HTF Bull: 32
 
