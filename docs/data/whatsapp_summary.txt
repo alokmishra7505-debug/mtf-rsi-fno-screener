@@ -1,6 +1,6 @@
-*MTF RSI F&O Screener* (2026-12-25 22:49:09 IST)
+*MTF RSI F&O Screener* (2026-12-29 02:29:01 IST)
 Strategy: Monthly > 60 | Weekly > 60 | Daily 45–48
-Scanned: 211 | Exact: 3 | Near: 4 | HTF Bull: 32
+Scanned: 210 | Exact: 3 | Near: 4 | HTF Bull: 32
 
 *EXACT MATCHES (D 45–48):*
 • INDHOTEL ₹880.0 | M:68.09 W:65.09 D:46.16

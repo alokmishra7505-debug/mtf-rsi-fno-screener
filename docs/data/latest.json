@@ -1,5 +1,5 @@
 {
-  "scanned_at": "2026-12-25 22:49:09 IST",
+  "scanned_at": "2026-12-29 02:29:01 IST",
   "universe": "fno",
   "criteria": {
     "monthly_min": 60.0,
@@ -9,7 +9,7 @@
     "near_pad": 4.0
   },
   "summary": {
-    "total_scanned": 211,
+    "total_scanned": 210,
     "exact_count": 3,
     "near_count": 4,
     "htf_bullish_count": 32,
@@ -2013,21 +2013,6 @@
       "near_match": false,
       "status": "OTHER",
       "dist_to_zone": 6.67,
-      "last_date": "2026-12-24"
-    },
-    {
-      "symbol": "SYNGENE",
-      "ltp": 447.6,
-      "chg_pct": 1.52,
-      "monthly_rsi": 41.48,
-      "weekly_rsi": 56.85,
-      "daily_rsi": 53.33,
-      "vol_ratio": 0.95,
-      "htf_bullish": false,
-      "exact_match": false,
-      "near_match": false,
-      "status": "OTHER",
-      "dist_to_zone": 6.83,
       "last_date": "2026-12-24"
     },
     {
